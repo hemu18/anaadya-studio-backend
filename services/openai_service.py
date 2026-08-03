@@ -63,7 +63,6 @@ class OpenAIService:
                     prompt=prompt,
                     size=size,
                     quality="hd",
-                    style="natural",
                     n=1,
                 )
                 return response.data[0].url
