@@ -55,44 +55,26 @@ class OpenAIService:
         return variations
 
     async def _generate_single(self, prompt: str, size: str) -> str:
-        """Generate a single image with one retry on failure."""
-        for attempt in range(2):
-            try:
-                response = await self.client.images.generate(
-                    model="dall-e-3",
-                    prompt=prompt,
-                    size=size,
-                    quality="hd",
-                    n=1,
-                )
-                return response.data[0].url
-
-            except Exception as e:
-                error_str = str(e).lower()
-
-                # Rate limit — wait and retry
-                if "rate_limit" in error_str or "429" in error_str:
-                    if attempt == 0:
-                        print("[OpenAI] Rate limit hit — waiting 10s before retry")
-                        await asyncio.sleep(10)
-                        continue
-
-                # Content policy violation — don't retry
-                if "content_policy" in error_str or "safety" in error_str:
-                    raise Exception(
-                        "CONTENT_POLICY: This image could not be generated. "
-                        "Please adjust the product description and try again."
-                    )
-
-                # Other error — retry once
-                if attempt == 0:
-                    print(f"[OpenAI] Error on attempt 1: {e} — retrying")
-                    await asyncio.sleep(3)
-                    continue
-
-                raise e
-
-        raise Exception("Generation failed after retries.")
+    for attempt in range(2):
+        try:
+            response = await self.client.images.generate(
+                model="gpt-image-1",
+                prompt=prompt,
+                size=size,
+                n=1,
+            )
+            # gpt-image-1 returns base64, not URL
+            if response.data[0].b64_json:
+                return f"data:image/png;base64,{response.data[0].b64_json}"
+            return response.data[0].url
+        except Exception as e:
+            error_str = str(e).lower()
+            if attempt == 0:
+                print(f"[OpenAI] Error on attempt 1: {e} — retrying")
+                await asyncio.sleep(3)
+                continue
+            raise e
+    raise Exception("Generation failed after retries.")
 
     async def download_image(self, image_url: str) -> bytes:
         """
