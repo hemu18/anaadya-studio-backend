@@ -69,8 +69,11 @@ async def run_generation_job(job_id: str, session_token: str, prompt: str, sessi
         complete_job(job_id=job_id, variations=uploaded_variations, system_flags=all_flags, gate_status=GateStatus.GENERATED, attempt_number=attempt_number)
 
     except Exception as e:
+        import traceback
         error_msg = str(e)
+        tb = traceback.format_exc()
         print(f"[Job {job_id}] Failed: {error_msg}")
+        print(f"[Job {job_id}] Traceback: {tb}")
         if log_id:
             log_manager.update_entry(log_id, approval_status="rejected")
         fail_job(job_id, error_msg)
