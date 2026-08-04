@@ -2,6 +2,22 @@
 Anaadya Studio — Backend API
 FastAPI application entry point
 """
+import os
+os.environ["U2NET_HOME"] = "/tmp/rembg_models"
+
+# Pre-load rembg model at startup to avoid timeout on first request
+try:
+    from rembg import remove
+    from PIL import Image
+    from io import BytesIO
+    _test = Image.new("RGB", (10, 10), (255, 255, 255))
+    _buf = BytesIO()
+    _test.save(_buf, format="PNG")
+    remove(_buf.getvalue())
+    print("[Startup] rembg model pre-loaded successfully")
+except Exception as e:
+    print(f"[Startup] rembg preload skipped: {e}")
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config.settings import settings
