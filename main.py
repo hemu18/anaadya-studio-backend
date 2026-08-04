@@ -30,6 +30,7 @@ from routes.review import router as review_router
 from routes.download import router as download_router
 from routes.rotation import router as rotation_router
 from routes.log import router as log_router
+from routes.job import router as job_router
 
 app = FastAPI(
     title="Anaadya Studio API",
@@ -61,6 +62,7 @@ app.include_router(review_router, prefix="/api", tags=["Review"])
 app.include_router(download_router, prefix="/api", tags=["Download"])
 app.include_router(rotation_router, prefix="/api", tags=["Rotation"])
 app.include_router(log_router, prefix="/api", tags=["Log"])
+app.include_router(job_router, prefix="/api", tags=["Job"])
 
 
 @app.get("/")
