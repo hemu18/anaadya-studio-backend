@@ -1,7 +1,8 @@
 """
 Anaadya Studio - Landmark Detection Service
+Uses OpenCV DNN face detector (headless compatible)
 """
-import mediapipe as mp
+import cv2
 import numpy as np
 from PIL import Image
 from io import BytesIO
@@ -9,45 +10,54 @@ from io import BytesIO
 
 class LandmarkDetector:
 
-    def __init__(self):
-        self._face_mesh = None
-
-    @property
-    def face_mesh(self):
-        if self._face_mesh is None:
-            self._face_mesh = mp.solutions.face_mesh.FaceMesh(static_image_mode=True, max_num_faces=1, refine_landmarks=True, min_detection_confidence=0.5)
-        return self._face_mesh
-
     def detect_face_landmarks(self, image: Image.Image) -> dict:
         np_image = np.array(image.convert("RGB"))
         h, w = np_image.shape[:2]
-        results = self.face_mesh.process(np_image)
-        if not results.multi_face_landmarks:
+
+        # Use OpenCV Haar cascade (no external libs needed)
+        gray = cv2.cvtColor(np_image, cv2.COLOR_RGB2GRAY)
+        face_cascade = cv2.CascadeClassifier(
+            cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+        )
+        faces = face_cascade.detectMultiScale(
+            gray, scaleFactor=1.1, minNeighbors=5, minSize=(80, 80)
+        )
+
+        if len(faces) == 0:
             return self._estimate_positions(w, h)
-        landmarks = results.multi_face_landmarks[0].landmark
 
-        def lm(idx):
-            pt = landmarks[idx]
-            return (int(pt.x * w), int(pt.y * h))
+        # Use largest detected face
+        x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
 
-        left_ear = lm(234)
-        right_ear = lm(454)
-        left_earlobe = (left_ear[0] - 8, left_ear[1] + 20)
-        right_earlobe = (right_ear[0] + 8, right_ear[1] + 20)
-        chin = lm(152)
-        forehead = lm(10)
-        neck_x = chin[0]
-        neck_y = chin[1] + int((chin[1] - forehead[1]) * 0.3)
-        forehead_center = lm(10)
-        maangtika_pos = (forehead_center[0], forehead_center[1] + 15)
+        face_center_x = x + fw // 2
+        face_top = y
+        face_bottom = y + fh
+        face_height = fh
+
+        # Ear lobes: sides of face at 60% down from top
+        ear_y = y + int(fh * 0.60)
+        left_earlobe = (x - int(fw * 0.05), ear_y)
+        right_earlobe = (x + fw + int(fw * 0.05), ear_y)
+
+        # Chin: bottom of face bounding box
+        chin = (face_center_x, face_bottom)
+
+        # Neck: below chin
+        neck_y = face_bottom + int(fh * 0.25)
+        neck_center = (face_center_x, neck_y)
+
+        # Forehead center: top area
+        forehead_center = (face_center_x, y + int(fh * 0.08))
+
         return {
             "left_earlobe": left_earlobe,
             "right_earlobe": right_earlobe,
             "chin": chin,
-            "neck_center": (neck_x, neck_y),
-            "forehead_center": maangtika_pos,
-            "nose_tip": lm(1),
-            "face_height_px": abs(chin[1] - forehead[1]),
+            "neck_center": neck_center,
+            "forehead_center": forehead_center,
+            "nose_tip": (face_center_x, y + int(fh * 0.55)),
+            "face_height_px": face_height,
+            "face_width_px": fw,
             "image_width": w,
             "image_height": h,
         }
@@ -66,6 +76,7 @@ class LandmarkDetector:
             "forehead_center": (face_center_x, face_top + 20),
             "nose_tip": (face_center_x, face_top + int(face_height * 0.5)),
             "face_height_px": face_height,
+            "face_width_px": int(w * 0.36),
             "image_width": w,
             "image_height": h,
         }

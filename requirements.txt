@@ -10,7 +10,6 @@ Pillow
 python-dotenv
 aiofiles
 rembg
-mediapipe
 opencv-python-headless
 numpy
 onnxruntime
