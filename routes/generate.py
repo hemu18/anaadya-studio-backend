@@ -81,7 +81,7 @@ async def generate_image(
 
         for var in raw_variations:
             # Download from OpenAI (URL expires in ~60 min)
-            image_bytes = await openai_service.download_image(var["image_url"])
+            image_bytes = var["image_bytes"]
 
             # Run output guardrail checks
             flags = guardrail_engine.check_output_flags(image_bytes)
