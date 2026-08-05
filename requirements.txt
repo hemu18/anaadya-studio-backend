@@ -10,6 +10,5 @@ Pillow
 python-dotenv
 aiofiles
 rembg
-opencv-python-headless
 numpy
 onnxruntime
