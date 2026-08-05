@@ -41,8 +41,8 @@ class ModelPipeline:
         slot = SLOT_MAP.get(rotation_slot, SLOT_MAP.get("A"))
         model_prompt = build_model_prompt(product_type, slot["complexion"], slot["outfit"], slot["hairstyle"], occasion)
         model_tasks = [
-            openai_service._generate_single(model_prompt, "1024x1792"),
-            openai_service._generate_single(model_prompt, "1024x1792"),
+            openai_service._generate_single(model_prompt, "1024x1536"),
+            openai_service._generate_single(model_prompt, "1024x1536"),
         ]
         model_results = await asyncio.gather(*model_tasks, return_exceptions=True)
         variations = []

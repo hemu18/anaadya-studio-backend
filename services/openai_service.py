@@ -11,7 +11,7 @@ from config.settings import settings
 IMAGE_SIZES = {
     "catalog": "1024x1024",
     "dimension": "1024x1024",
-    "model": "1024x1024",
+    "model": "1024x1536",
 }
 
 
