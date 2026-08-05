@@ -28,10 +28,10 @@ def build_model_prompt(product_type, complexion, outfit, hairstyle, occasion):
         f"{jewellery_instruction}\n\n"
         f"MODEL: Age 22-32, Indian features, Complexion: {complexion}, "
         f"Outfit: {outfit} for {occasion}, Hairstyle: {hairstyle}, "
-        f"Expression: calm confident elegant. FICTIONAL AI-generated model only.\n\n"
+        f"Expression: warm joyful smile, radiant, happy, glowing — as if she is celebrating wearing her finest jewellery. FICTIONAL AI-generated model only.\n\n"
         f"COMPOSITION: Portrait, shallow depth of field, minimal festive luxury background, "
         f"professional fashion photography. Face and neck/ear area in sharp focus.\n\n"
-        f"ABSOLUTE REQUIREMENT: Zero jewellery visible anywhere on the model."
+        f"ABSOLUTE REQUIREMENT: Zero jewellery visible anywhere on the model. Both ear lobes must be completely bare, clearly visible and unobstructed. No earrings of any kind."
     )
 
 

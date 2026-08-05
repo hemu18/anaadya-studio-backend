@@ -14,7 +14,7 @@ SCENE_PROMPT = (
     "PROPS arranged only at edges and corners: "
     "natural jasmine flowers, small brass diya (unlit), rose petals. "
     "LIGHTING: Soft diffused warm natural light from top-left. "
-    "The centre 40% of the image must be completely clear clean surface. "
+    "The centre 40% of the image must be completely clear clean surface with NO stand, NO holder, NO display prop in the centre. "
     "Warm ivory and gold tones. No text, no watermarks, no jewellery."
 )
 

@@ -14,7 +14,7 @@ class CompositingEngine:
         jewellery_rgba = bg_removal.remove_background(jewellery_bytes)
         scene = Image.open(BytesIO(scene_bytes)).convert("RGBA")
         canvas_size = min(scene.width, scene.height)
-        scale_factor = 0.55 if product_type.lower() in ("necklace", "choker") else 0.25 if product_type.lower() in ("ring",) else 0.42
+        scale_factor = 0.65 if product_type.lower() in ("necklace", "choker") else 0.25 if product_type.lower() in ("ring",) else 0.58
         jewellery_scaled = bg_removal.scale_to_pixels(jewellery_rgba, width_cm, height_cm, canvas_size, scale_factor)
         jewellery_with_shadow = bg_removal.add_drop_shadow(jewellery_scaled, (6, 10), 10, 70)
         scene_w, scene_h = scene.size
