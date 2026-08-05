@@ -36,8 +36,8 @@ class LandmarkDetector:
 
         # Ear lobes: sides of face at 60% down from top
         ear_y = y + int(fh * 0.60)
-        left_earlobe = (x - int(fw * 0.05), ear_y)
-        right_earlobe = (x + fw + int(fw * 0.05), ear_y)
+        left_earlobe = (x - int(fw * 0.12), ear_y)
+        right_earlobe = (x + fw + int(fw * 0.08), ear_y)
 
         # Chin: bottom of face bounding box
         chin = (face_center_x, face_bottom)
@@ -67,10 +67,10 @@ class LandmarkDetector:
         face_bottom = int(h * 0.55)
         face_center_x = w // 2
         face_height = face_bottom - face_top
-        ear_y = face_top + int(face_height * 0.55)
+        ear_y = face_top + int(face_height * 0.52)
         return {
-            "left_earlobe": (face_center_x - int(w * 0.18), ear_y),
-            "right_earlobe": (face_center_x + int(w * 0.18), ear_y),
+            "left_earlobe": (face_center_x - int(w * 0.22), ear_y),
+            "right_earlobe": (face_center_x + int(w * 0.22), ear_y),
             "chin": (face_center_x, face_bottom),
             "neck_center": (face_center_x, face_bottom + int(face_height * 0.2)),
             "forehead_center": (face_center_x, face_top + 20),

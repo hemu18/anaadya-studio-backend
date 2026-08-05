@@ -48,7 +48,7 @@ class CompositingEngine:
 
     def _place_earrings(self, jewellery_rgba, model_img, landmarks, real_length_cm=None):
         target_h = int(landmark_detector.get_earring_scale(landmarks, real_length_cm)) if real_length_cm else int(model_img.height * 0.08)
-        target_h = max(30, min(target_h, 200))
+        target_h = max(50, min(target_h, 280))
         j_aspect = jewellery_rgba.width / jewellery_rgba.height
         j_w, j_h = int(target_h * j_aspect), target_h
         j_scaled = jewellery_rgba.resize((j_w, j_h), Image.LANCZOS)
