@@ -31,7 +31,7 @@ def build_model_prompt(product_type, complexion, outfit, hairstyle, occasion):
         f"Expression: warm joyful smile, radiant, happy, glowing — as if she is celebrating wearing her finest jewellery. FICTIONAL AI-generated model only.\n\n"
         f"COMPOSITION: Portrait, shallow depth of field, minimal festive luxury background, "
         f"professional fashion photography. Face and neck/ear area in sharp focus.\n\n"
-        f"ABSOLUTE REQUIREMENT: Zero jewellery visible anywhere on the model. Both ear lobes must be completely bare, clearly visible and unobstructed. No earrings of any kind."
+        f"ABSOLUTE REQUIREMENT: The model must have ZERO earrings. Completely bare ear lobes with NO jewellery whatsoever. If earrings appear in the output, it is wrong. Bare skin ear lobes only."
     )
 
 

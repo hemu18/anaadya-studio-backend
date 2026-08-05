@@ -28,9 +28,9 @@ class LandmarkDetector:
         face_height = face_bottom - face_top
         face_width = int(w * 0.42)
 
-        ear_y = int(h * 0.35)
-        left_x = int(w * 0.18)
-        right_x = int(w * 0.82)
+        ear_y = int(h * 0.43)
+        left_x = int(w * 0.25)
+        right_x = int(w * 0.75)
 
         chin_y = int(h * 0.50)
         neck_y = int(h * 0.57)
