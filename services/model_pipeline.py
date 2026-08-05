@@ -1,51 +1,38 @@
 """
-Anaadya Studio - Model Image Pipeline V2
-Uses GPT-4o Vision description for natural jewellery placement.
-No compositing. Works for all hairstyles, all categories.
+Anaadya Studio - Model Pipeline V3
+Composite with constrained hairstyles for reliable ear placement.
 """
 import asyncio
 from config.rotation_matrix import SLOT_MAP
 from services.openai_service import openai_service
-from services.vision_description import vision_service
+from services.compositing_engine import compositing_engine
 
 
-def build_model_prompt(jewellery_description, product_type, complexion, outfit, hairstyle, occasion, width_cm=None, height_cm=None):
+def build_model_prompt(product_type, complexion, outfit, hairstyle, occasion):
     pt = product_type.lower()
-
     if pt in ("earrings", "jhumka", "jhumkas", "ear stud", "ear studs", "chandbali"):
-        size_note = f" Each earring approximately {width_cm}cm wide × {height_cm}cm long." if width_cm and height_cm else ""
-        placement = (
-            f"She is wearing these earrings on BOTH ears: {jewellery_description}.{size_note} "
-            f"The earrings are clearly and prominently visible on both ear lobes. "
-            f"Her hairstyle is {hairstyle} — styled so both ears are fully exposed and visible."
+        jewellery_note = (
+            f"EARS: Both ear lobes completely bare — zero earrings, zero piercings. "
+            f"Hairstyle '{hairstyle}' keeps both ears fully exposed with zero hair covering them."
         )
     elif pt in ("necklace", "choker", "pendant"):
-        placement = (
-            f"She is wearing this necklace: {jewellery_description}. "
-            f"The necklace is prominently visible on her neck and upper chest."
-        )
+        jewellery_note = "NECK: Completely bare — zero necklace. Clean bare skin on neck and chest."
     elif pt in ("maangtika", "maang tikka", "tikka"):
-        placement = (
-            f"She is wearing this maangtika: {jewellery_description}. "
-            f"It is clearly visible on her forehead centre parting."
-        )
+        jewellery_note = "FOREHEAD: Completely bare — zero maangtika. Centre parting fully visible."
     else:
-        placement = f"She is wearing this jewellery: {jewellery_description}. It is prominently visible."
+        jewellery_note = "JEWELLERY: Model must wear ZERO jewellery of any kind."
 
     return (
-        f"Professional fashion photography portrait of a young South Asian woman "
-        f"wearing luxury Indian jewellery.\n\n"
-        f"JEWELLERY — MOST IMPORTANT:\n{placement}\n"
-        f"Render the jewellery with photorealistic precision. "
-        f"The jewellery is the primary focal point.\n\n"
+        f"Professional fashion photography portrait of a young South Asian woman.\n\n"
+        f"CRITICAL — NO JEWELLERY:\n{jewellery_note}\n"
+        f"Absolutely ZERO jewellery on the model. Any jewellery in output is wrong.\n\n"
         f"MODEL:\n"
-        f"- Age 22-32, South Asian, Indian features\n"
-        f"- Complexion: {complexion}\n"
+        f"- Age 22-32, South Asian, Indian features, Complexion: {complexion}\n"
         f"- Outfit: {outfit} for {occasion}\n"
-        f"- Hairstyle: {hairstyle} — ears fully exposed\n"
+        f"- Hairstyle: {hairstyle}\n"
         f"- Expression: warm radiant smile, joyful and glowing\n"
-        f"- FICTIONAL AI model — not resembling any real person\n\n"
-        f"COMPOSITION: Portrait, shallow depth of field, warm festive bokeh background, "
+        f"- FICTIONAL AI model only\n\n"
+        f"COMPOSITION: Portrait, shallow depth of field, warm festive bokeh, "
         f"professional fashion photography. No text. No watermarks."
     )[:4000]
 
@@ -55,40 +42,37 @@ class ModelPipeline:
     async def generate(self, jewellery_bytes, product_type, rotation_slot, occasion="Festive", content_type="image/jpeg", width_cm=None, height_cm=None):
         slot = SLOT_MAP.get(rotation_slot, SLOT_MAP.get("A"))
 
-        # Step 1: Get exact jewellery description via Vision
-        try:
-            description = await vision_service.describe_jewellery(jewellery_bytes, content_type)
-        except Exception as e:
-            print(f"[ModelPipeline] Vision failed: {e}")
-            description = f"Traditional {product_type} in gold with intricate detailing"
-
-        # Step 2: Build prompt with exact description
-        prompt = build_model_prompt(
-            jewellery_description=description,
+        model_prompt = build_model_prompt(
             product_type=product_type,
             complexion=slot["complexion"],
             outfit=slot["outfit"],
             hairstyle=slot["hairstyle"],
             occasion=occasion,
-            width_cm=width_cm,
-            height_cm=height_cm,
         )
 
-        print(f"[ModelPipeline] Generating with description: {description[:80]}...")
-
-        # Step 3: Generate 2 variations
-        tasks = [
-            openai_service._generate_single(prompt, "1024x1536"),
-            openai_service._generate_single(prompt, "1024x1536"),
+        model_tasks = [
+            openai_service._generate_single(model_prompt, "1024x1536"),
+            openai_service._generate_single(model_prompt, "1024x1536"),
         ]
-        results = await asyncio.gather(*tasks, return_exceptions=True)
+        model_results = await asyncio.gather(*model_tasks, return_exceptions=True)
 
         variations = []
-        for i, result in enumerate(results):
-            if isinstance(result, Exception):
-                print(f"[ModelPipeline] Variation {i+1} failed: {result}")
+        for i, model_result in enumerate(model_results):
+            if isinstance(model_result, Exception):
+                print(f"[ModelPipeline] Model {i+1} failed: {model_result}")
                 continue
-            variations.append({"variation_index": i + 1, "image_bytes": result})
+            try:
+                composited = compositing_engine.composite_model(
+                    jewellery_bytes=jewellery_bytes,
+                    model_bytes=model_result,
+                    product_type=product_type,
+                    width_cm=width_cm,
+                    height_cm=height_cm,
+                )
+                variations.append({"variation_index": i + 1, "image_bytes": composited})
+            except Exception as e:
+                print(f"[ModelPipeline] Composite {i+1} failed: {e}")
+                variations.append({"variation_index": i + 1, "image_bytes": model_result})
 
         if not variations:
             raise Exception("Model image generation failed.")
